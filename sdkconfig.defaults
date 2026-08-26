@@ -1,0 +1,47 @@
+# ===========================================================================
+#  TARGET CHIP - the one setting you change per project.
+#  esp32c6 | esp32h2 | esp32p4 | esp32c3 ...  (RISC-V only: Swift cannot
+#  target xtensa, so esp32 / esp32s2 / esp32s3 will not work.)
+#  After changing it: delete build/ and sdkconfig, then rebuild.
+# ===========================================================================
+CONFIG_IDF_TARGET="esp32c6"
+
+# --- required for Embedded Swift -------------------------------------------
+# ESP-IDF 6.0 defaults to Picolibc for GCC builds (esp_libc/Kconfig:6), which
+# puts both picolibc and newlib headers on the include path. <stdio.h> then
+# resolves to picolibc while FreeRTOS pulls in newlib's <sys/reent.h>, and the
+# bridging-header PCH fails. IDF already forces NewLib for clang toolchains.
+CONFIG_LIBC_NEWLIB=y
+
+# Swift emits sections IDF's linker script does not place. Erroring on orphan
+# sections breaks the link; embedded-swift has always used WARNING here.
+CONFIG_COMPILER_ORPHAN_SECTIONS_WARNING=y
+
+# --- project settings ------------------------------------------------------
+# LVGL + Embedded Swift outgrow the stock 1MB factory slot; "large" gives 1.5MB.
+CONFIG_PARTITION_TABLE_SINGLE_APP_LARGE=y
+# The Waveshare ESP32-C6-LCD-1.9 carries 8MB; the chip default is 2MB, and
+# esptool sizes the image from this.
+CONFIG_ESPTOOLPY_FLASHSIZE_8MB=y
+CONFIG_ESPTOOLPY_FLASHSIZE="8MB"
+CONFIG_FREERTOS_HZ=1000
+CONFIG_COMPILER_OPTIMIZATION_SIZE=y
+
+# --- UILVGL driver ---------------------------------------------------------
+# app_main builds the whole widget tree through the Swift wrapper before it
+# returns, so it needs more headroom than the 3.5K default.
+CONFIG_ESP_MAIN_TASK_STACK_SIZE=10240
+
+# The Montserrat faces .font(.montserrat(n)) can hand back. 14 is LVGL's
+# default and always on; 20 and 28 are opt-in. Keep in sync with the size
+# mapping in Sources/UILVGL/uilvgl_shim.h.
+CONFIG_LV_FONT_MONTSERRAT_14=y
+CONFIG_LV_FONT_MONTSERRAT_20=y
+CONFIG_LV_FONT_MONTSERRAT_28=y
+
+# Multi-stop gradients: Gradient.rainbow needs 7 stops, LVGL defaults to 2.
+CONFIG_LV_GRADIENT_MAX_STOPS=8
+
+# FreeRTOS-aware LVGL locking, so lvgl_port's mutex is the one LVGL itself
+# uses rather than a second, independent one.
+CONFIG_LV_OS_FREERTOS=y

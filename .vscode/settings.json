@@ -1,0 +1,17 @@
+{
+  "idf.currentSetup": "/Users/lukasz/.espressif/v6.0/esp-idf",
+  "idf.customExtraVars": {
+    "IDF_TARGET": "esp32c6"
+  },
+  "clangd.path": "/Users/lukasz/.espressif/tools/esp-clang/esp-20.1.1_20250829/esp-clang/bin/clangd",
+  "clangd.arguments": [
+    "--background-index",
+    "--query-driver=**",
+    "--compile-commands-dir=/Users/lukasz/Swift-Exprymenty/UITest/build"
+  ],
+  "idf.port": "/dev/tty.usbmodem3101",
+  "idf.openOcdConfigs": [
+    "board/esp32c6-builtin.cfg"
+  ],
+  "idf.flashType": "UART"
+}
